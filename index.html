@@ -15,7 +15,7 @@ body{margin:0;font-family:"Noto Nastaliq Urdu",serif;line-height:2.1;background:
 header{background:var(--b);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 header h1{margin:0;font-size:1.35rem}header p{margin:0;opacity:.88;font-size:.82rem}
 .auth-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.auth-box input{width:auto;min-width:150px;background:#fff;color:#132a22;padding:2px 8px;font-size:.8rem}
+.auth-box input{width:auto;min-width:145px;background:#fff;color:#132a22;padding:2px 8px;font-size:.8rem}
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--cd);border-bottom:1px solid var(--ln)}
 nav button{white-space:nowrap;border:1px solid var(--ln);background:none;color:var(--tx);padding:2px 14px;border-radius:10px;font:inherit;font-size:.85rem;cursor:pointer}
 nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
@@ -65,6 +65,20 @@ body:not(.adm) .adm{display:none!important}
 <main>
 
 <section id="t-friends" class="sec on">
+  <!-- لاگ ان شدہ دوست اپنی پروفائل اپڈیٹ کرے گا -->
+  <form id="selfForm" class="cd" style="display:none;border-color:var(--b)">
+    <b>میری پروفائل اپڈیٹ کریں</b>
+    <label>نام *</label><input id="sfn" required>
+    <label id="slbl-fp">فون</label><input id="sfp" dir="ltr">
+    <label id="slbl-fv">گاؤں / شہر</label><input id="sfv">
+    <label id="slbl-fd">تفصیلات</label><textarea id="sfd" rows="2"></textarea>
+    <label id="slbl-fo">نوٹس</label><input id="sfo">
+    <label>تصویر (تقریباً 300px تک خودکار کمپریس ہوگی)</label><input id="sfi" type="file" accept="image/*">
+    <img id="sfpv" alt="پیش منظر" style="width:64px;height:64px;border-radius:12px;object-fit:cover;display:none;margin-top:6px">
+    <button class="bt" type="submit">پروفائل محفوظ کریں</button>
+  </form>
+
+  <!-- ایڈمن فارم: دوست شامل/ترمیم اور مخصوص پاس ورڈ مقرر کرنا -->
   <form id="ff" class="cd adm">
     <b id="fft">نئے دوست کی معلومات</b>
     <label id="lbl-fn">نام *</label><input id="fn" required>
@@ -72,11 +86,14 @@ body:not(.adm) .adm{display:none!important}
     <label id="lbl-fv">گاؤں / شہر</label><input id="fv">
     <label id="lbl-fd">تفصیلات</label><textarea id="fd" rows="2"></textarea>
     <label id="lbl-fo">نوٹس</label><input id="fo">
+    <label>دوست کا لاگ ان ای میل (اپنی پروفائل اپڈیٹ کرنے کے لیے)</label><input id="femail" type="email" dir="ltr" placeholder="friend@example.com">
+    <label>مخصوص پاس ورڈ (جو ایڈمن دوست کو دے گا)</label><input id="fpass" type="text" dir="ltr" placeholder="کم از کم 6 حروف">
     <label>تصویر (تقریباً 300px تک خودکار کمپریس ہوگی)</label><input id="fi" type="file" accept="image/*">
     <img id="fpv" alt="پیش منظر" style="width:64px;height:64px;border-radius:12px;object-fit:cover;display:none;margin-top:6px">
     <button class="bt" type="submit">محفوظ کریں</button>
     <button class="bt g" type="button" id="fc" style="display:none">منسوخ</button>
   </form>
+
   <input id="fs" type="search" placeholder="تلاش: نام، گاؤں، فون، تفصیلات" style="margin-bottom:12px">
   <div id="fl" class="grid"></div>
 </section>
@@ -153,7 +170,6 @@ body:not(.adm) .adm{display:none!important}
 </main>
 <div id="toast"></div>
 
-<!-- Firebase Compat SDKs (GitHub Pages / Static Hosting Compatible) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -204,11 +220,13 @@ const S = {
   eg: null,
   photo: null,
   photoFile: null,
+  selfPhoto: null,
+  selfPhotoFile: null,
   admin: false,
   user: null
 };
 
-let db = null, auth = null, storage = null;
+let db = null, auth = null, storage = null, secondaryApp = null;
 
 function toast(m) {
   const t = $("#toast");
@@ -231,6 +249,12 @@ function isSafeUrl(u) {
   }
 }
 
+function getMyFriendProfile() {
+  if (!S.user || !S.user.email) return null;
+  const em = S.user.email.toLowerCase();
+  return S.friends.find(f => (f.email || "").toLowerCase() === em) || null;
+}
+
 function applyTabVisibility() {
   const vt = S.cfg.visibleTabs || D.visibleTabs;
   ["friends", "funding", "news"].forEach(k => {
@@ -247,15 +271,17 @@ function applyTabVisibility() {
 
 function applyRequiredFields() {
   const rf = S.cfg.requiredFields || D.requiredFields;
-  const map = [
-    ["#fp", "#lbl-fp", "فون", !!rf.phone],
-    ["#fv", "#lbl-fv", "گاؤں / شہر", !!rf.village],
-    ["#fd", "#lbl-fd", "تفصیلات", !!rf.details],
-    ["#fo", "#lbl-fo", "نوٹس", !!rf.notes]
+  const pairs = [
+    ["#fp", "#lbl-fp", "#sfp", "#slbl-fp", "فون", !!rf.phone],
+    ["#fv", "#lbl-fv", "#sfv", "#slbl-fv", "گاؤں / شہر", !!rf.village],
+    ["#fd", "#lbl-fd", "#sfd", "#slbl-fd", "تفصیلات", !!rf.details],
+    ["#fo", "#lbl-fo", "#sfo", "#slbl-fo", "نوٹس", !!rf.notes]
   ];
-  map.forEach(([inp, lbl, txt, req]) => {
+  pairs.forEach(([inp, lbl, sinp, slbl, txt, req]) => {
     $(inp).required = req;
     $(lbl).textContent = req ? `${txt} *` : txt;
+    $(sinp).required = req;
+    $(slbl).textContent = req ? `${txt} *` : txt;
   });
 }
 
@@ -284,7 +310,6 @@ function theme() {
 
 async function save(c, id, obj) {
   if (!db) return toast("فائر بیس منسلک نہیں ہے");
-  if (!S.admin) return toast("صرف ایڈمن ڈیٹا محفوظ کر سکتا ہے");
   try {
     if (id) {
       await db.collection(c).doc(id).set(obj, { merge: true });
@@ -293,8 +318,8 @@ async function save(c, id, obj) {
     }
     toast("محفوظ ہو گیا");
     return true;
-  } catch (e) {
-    toast("محفوظ کرنے میں خرابی پیش آئی");
+  } catch {
+    toast("محفوظ کرنے میں خرابی پیش آئی (اجازت یا انٹرنیٹ چیک کریں)");
     return false;
   }
 }
@@ -306,15 +331,125 @@ async function del(c, id) {
   try {
     await db.collection(c).doc(id).delete();
     toast("حذف ہو گیا");
-  } catch (e) {
+  } catch {
     toast("حذف کرنے میں خرابی پیش آئی");
   }
 }
 
-/* Friends */
+function compressImage(file, cb) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const maxDim = 300;
+      const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * scale));
+      c.height = Math.max(1, Math.round(im.height * scale));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.78);
+      c.toBlob(b => cb(dataUrl, b), "image/jpeg", 0.78);
+    };
+    im.onerror = () => toast("تصویر پڑھی نہیں جا سکی");
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+async function uploadPhoto(fileBlob, fallbackDataUrl, name) {
+  if (storage && S.user && fileBlob) {
+    try {
+      const ref = storage.ref(`friends/${Date.now()}_${(name || "user").replace(/[^\w.-]/g, "_")}.jpg`);
+      await ref.put(fileBlob);
+      return await ref.getDownloadURL();
+    } catch {
+      return fallbackDataUrl || "";
+    }
+  }
+  return fallbackDataUrl || "";
+}
+
+/* ایڈمن کی طرف سے دوست کے لیے لاگ ان اکاؤنٹ / پاس ورڈ بنانا */
+async function provisionFriendAuth(email, password) {
+  if (!email || !password || password.length < 6) return;
+  try {
+    if (!secondaryApp) {
+      secondaryApp = firebase.initializeApp(FIREBASE_CONFIG, "SecondaryAuth");
+    }
+    const secAuth = secondaryApp.auth();
+    try {
+      await secAuth.createUserWithEmailAndPassword(email, password);
+    } catch (err) {
+      if (err.code === "auth/email-already-in-use") {
+        toast("اس ای میل کا اکاؤنٹ پہلے سے موجود ہے، پروفائل اپڈیٹ ہو گئی");
+      } else {
+        toast("دوست کا لاگ ان اکاؤنٹ بنانے میں دشواری پیش آئی");
+      }
+    }
+    await secAuth.signOut();
+  } catch {
+    toast("لاگ ان اکاؤنٹ ترتیب دینے میں خرابی پیش آئی");
+  }
+}
+
+/* اپنی پروفائل اپڈیٹ کرنے والا فارم (لاگ ان شدہ دوست کے لیے) */
+function syncSelfForm() {
+  const form = $("#selfForm");
+  const mine = getMyFriendProfile();
+  if (!S.user || S.admin || !mine) {
+    form.style.display = "none";
+    return;
+  }
+  form.style.display = "block";
+  $("#sfn").value = mine.name || "";
+  $("#sfp").value = mine.phone || "";
+  $("#sfv").value = mine.village || "";
+  $("#sfd").value = mine.details || "";
+  $("#sfo").value = mine.notes || "";
+  S.selfPhoto = isSafeUrl(mine.photo) ? mine.photo : null;
+  S.selfPhotoFile = null;
+  const pv = $("#sfpv");
+  if (S.selfPhoto) { pv.src = S.selfPhoto; pv.style.display = "block"; }
+  else { pv.removeAttribute("src"); pv.style.display = "none"; }
+}
+
+$("#sfi").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  compressImage(f, (url, blob) => {
+    S.selfPhoto = url;
+    S.selfPhotoFile = blob;
+    const pv = $("#sfpv");
+    pv.src = url;
+    pv.style.display = "block";
+  });
+});
+
+$("#selfForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const mine = getMyFriendProfile();
+  if (!mine || !S.user) return toast("پروفائل اپڈیٹ کرنے کے لیے لاگ ان ضروری ہے");
+  const name = $("#sfn").value.trim();
+  if (!name) return toast("نام درج کرنا ضروری ہے");
+  const photo = await uploadPhoto(S.selfPhotoFile, S.selfPhoto, name);
+  const ok = await save("friends", mine.id, {
+    name,
+    phone: $("#sfp").value.trim(),
+    village: $("#sfv").value.trim(),
+    details: $("#sfd").value.trim(),
+    notes: $("#sfo").value.trim(),
+    photo,
+    updatedAt: new Date().toISOString()
+  });
+  if (ok) S.selfPhotoFile = null;
+});
+
+/* Friends List */
 function rF() {
+  syncSelfForm();
   const q = $("#fs").value.trim().toLowerCase(), L = $("#fl");
   L.replaceChildren();
+  const mine = getMyFriendProfile();
   const r = S.friends
     .filter(f => !q || [f.name, f.village, f.phone, f.details, f.notes].join(" ").toLowerCase().includes(q))
     .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ur"));
@@ -326,21 +461,31 @@ function rF() {
     const im = isSafeUrl(f.photo)
       ? h("img", { src: f.photo, alt: f.name || "تصویر" })
       : h("div", { class: "av" }, (f.name || "؟").charAt(0));
+    const isMine = !!(mine && mine.id === f.id);
+    const actions = [];
+    if (S.admin) {
+      actions.push(h("button", { class: "bt g", type: "button", on: { click: () => eF(f) } }, "ترمیم"));
+      actions.push(h("button", { class: "bt r", type: "button", on: { click: () => del("friends", f.id) } }, "حذف"));
+    } else if (isMine) {
+      actions.push(h("button", {
+        class: "bt",
+        type: "button",
+        on: { click: () => { $("#selfForm").scrollIntoView({ behavior: "smooth" }); } }
+      }, "میری پروفائل ایڈٹ کریں"));
+    }
     L.append(
       h("div", { class: "cd" },
         h("div", { class: "fr" }, im,
           h("div", {},
             h("b", {}, f.name || "بغیر نام"),
+            isMine ? h("span", { class: "mu", style: "margin-inline-start:6px" }, "(آپ کی پروفائل)") : null,
             f.village ? h("div", { class: "mu" }, f.village) : null,
             f.phone ? h("div", { class: "mu", dir: "ltr" }, f.phone) : null
           )
         ),
         f.details ? h("p", { style: "margin:8px 0 4px" }, f.details) : null,
         f.notes ? h("div", { class: "mu" }, "نوٹس: " + f.notes) : null,
-        h("div", { class: "adm" },
-          h("button", { class: "bt g", type: "button", on: { click: () => eF(f) } }, "ترمیم"),
-          h("button", { class: "bt r", type: "button", on: { click: () => del("friends", f.id) } }, "حذف")
-        )
+        actions.length ? h("div", { style: "margin-top:6px" }, actions) : null
       )
     );
   });
@@ -355,6 +500,8 @@ function eF(f) {
   $("#fv").value = f.village || "";
   $("#fd").value = f.details || "";
   $("#fo").value = f.notes || "";
+  $("#femail").value = f.email || "";
+  $("#fpass").value = "";
   $("#fft").textContent = "ترمیم: " + (f.name || "");
   $("#fc").style.display = "";
   pv();
@@ -385,53 +532,36 @@ function pv() {
 $("#fi").addEventListener("change", e => {
   const f = e.target.files[0];
   if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    const im = new Image();
-    im.onload = () => {
-      const maxDim = 300;
-      const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(im.width * scale));
-      c.height = Math.max(1, Math.round(im.height * scale));
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      S.photo = c.toDataURL("image/jpeg", 0.78);
-      c.toBlob(b => { S.photoFile = b; }, "image/jpeg", 0.78);
-      pv();
-    };
-    im.onerror = () => toast("تصویر پڑھی نہیں جا سکی");
-    im.src = rd.result;
-  };
-  rd.readAsDataURL(f);
+  compressImage(f, (url, blob) => {
+    S.photo = url;
+    S.photoFile = blob;
+    pv();
+  });
 });
-
-async function uploadPhotoIfNeeded(name) {
-  if (storage && S.user && S.photoFile) {
-    try {
-      const ref = storage.ref(`friends/${Date.now()}_${name.replace(/[^\w.-]/g, "_")}.jpg`);
-      await ref.put(S.photoFile);
-      return await ref.getDownloadURL();
-    } catch {
-      return S.photo || "";
-    }
-  }
-  return S.photo || "";
-}
 
 $("#ff").addEventListener("submit", async e => {
   e.preventDefault();
+  if (!S.admin) return toast("صرف ایڈمن دوست شامل یا ترمیم کر سکتا ہے");
+  const name = $("#fn").value.trim();
+  if (!name) return toast("نام درج کرنا ضروری ہے");
+  const email = $("#femail").value.trim().toLowerCase();
+  const pass = $("#fpass").value;
+  if (pass && pass.length < 6) return toast("پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے");
+  const photo = await uploadPhoto(S.photoFile, S.photo, name);
   const o = {
-    name: $("#fn").value.trim(),
+    name,
     phone: $("#fp").value.trim(),
     village: $("#fv").value.trim(),
     details: $("#fd").value.trim(),
     notes: $("#fo").value.trim(),
-    photo: "",
+    email,
+    photo,
     updatedAt: new Date().toISOString()
   };
-  if (!o.name) return toast("نام درج کرنا ضروری ہے");
-  o.photo = await uploadPhotoIfNeeded(o.name);
-  if (await save("friends", S.ef, o)) rFF();
+  if (await save("friends", S.ef, o)) {
+    if (email && pass) await provisionFriendAuth(email, pass);
+    rFF();
+  }
 });
 
 $("#fc").addEventListener("click", rFF);
@@ -498,6 +628,7 @@ function rGF() {
 
 $("#gf").addEventListener("submit", async e => {
   e.preventDefault();
+  if (!S.admin) return toast("صرف ایڈمن فنڈنگ انٹری محفوظ کر سکتا ہے");
   const a = Number($("#ga").value);
   if (!(a >= 0)) return toast("درست رقم درج کریں");
   if (await save("funding", S.eg, {
@@ -569,6 +700,7 @@ function rN() {
 
 $("#nf").addEventListener("submit", async e => {
   e.preventDefault();
+  if (!S.admin) return toast("صرف ایڈمن خبر شائع کر سکتا ہے");
   if (await save("news", null, {
     page: S.page,
     title: $("#nt").value.trim(),
@@ -596,6 +728,7 @@ function fS() {
 
 $("#sf").addEventListener("submit", async e => {
   e.preventDefault();
+  if (!S.admin) return toast("سیٹنگز صرف ایڈمن تبدیل کر سکتا ہے");
   const payload = {
     groupName: $("#s1").value.trim() || D.groupName,
     subtitle: $("#s2").value.trim(),
@@ -618,11 +751,7 @@ $("#sf").addEventListener("submit", async e => {
   theme();
   rN();
   rG();
-  if (db) {
-    await save("config", "settings", payload);
-  } else {
-    toast("سیٹنگز لاگو ہو گئیں (Firebase منسلک کریں تاکہ کلاؤڈ میں محفوظ ہوں)");
-  }
+  if (db) await save("config", "settings", payload);
 });
 
 $("#bk").addEventListener("click", () => {
@@ -650,9 +779,7 @@ $("#rsFile").addEventListener("change", async e => {
   }
   try {
     const data = JSON.parse(await file.text());
-    if (data.settings) {
-      await save("config", "settings", { ...D, ...data.settings });
-    }
+    if (data.settings) await save("config", "settings", { ...D, ...data.settings });
     for (const f of (data.friends || [])) {
       const { id, ...rest } = f;
       await save("friends", null, rest);
@@ -672,7 +799,7 @@ $("#rsFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 
-/* Auth & Firebase Initialization */
+/* Auth & Firebase */
 function setAdminState(isAdm, user) {
   S.admin = !!isAdm;
   S.user = user || null;
