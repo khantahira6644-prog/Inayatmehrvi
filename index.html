@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buddies Group 2018</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:#0f766e;--bg:#f3f7f5;--tx:#132a22;--cd:#fff;--ln:#d5e2dd;--mu:#5b6f68;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--tx:#e6f1ed;--cd:#16221e;--ln:#2a3a35;--mu:#9bb3ab}}
+:root[data-theme="dark"]{--bg:#0e1714;--tx:#e6f1ed;--cd:#16221e;--ln:#2a3a35;--mu:#9bb3ab}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Nastaliq Urdu",serif;line-height:2.1;background:var(--bg);color:var(--tx)}
+header{background:var(--b);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:1.35rem}header p{margin:0;opacity:.88;font-size:.82rem}
+.auth-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.auth-box input{width:auto;min-width:150px;background:#fff;color:#132a22;padding:2px 8px;font-size:.8rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--cd);border-bottom:1px solid var(--ln)}
+nav button{white-space:nowrap;border:1px solid var(--ln);background:none;color:var(--tx);padding:2px 14px;border-radius:10px;font:inherit;font-size:.85rem;cursor:pointer}
+nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
+main{max-width:980px;margin:0 auto;padding:14px}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--mu);margin-top:6px}
+input,textarea,select{width:100%;font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)}
+.bt{font:inherit;font-size:.85rem;border:0;border-radius:10px;padding:3px 14px;background:var(--b);color:#fff;margin-top:8px;margin-inline-end:6px;cursor:pointer}
+.bt.g{background:var(--ln);color:var(--tx)}.bt.r{background:#b4233a;color:#fff}.bt.sm{padding:1px 10px;font-size:.78rem;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fr{display:flex;gap:10px;align-items:center}
+.fr img,.av{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.mu{color:var(--mu);font-size:.8rem}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:4px 8px;border-bottom:1px solid var(--ln);text-align:right}th{background:var(--b);color:#fff}
+tfoot td{font-weight:700;background:var(--bg)}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sub span{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:0 10px;font-size:.8rem}
+.chk-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.chk-row label{display:inline-flex;align-items:center;gap:6px;margin-top:0;color:var(--tx);cursor:pointer}.chk-row input[type="checkbox"]{width:auto}
+.sec{display:none}.sec.on{display:block}
+body:not(.adm) .adm{display:none!important}
+.hide-tab{display:none!important}
+#msg{background:#fff3cd;color:#5a4300;padding:8px 14px;font-size:.85rem;display:none;border-bottom:1px solid #e6d399}
+#toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:4px 18px;border-radius:12px;font-size:.85rem;display:none;z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="gn">Buddies Group 2018</h1>
+    <p id="gs"></p>
+  </div>
+  <div class="auth-box" id="authBox">
+    <span id="userBadge" class="mu" style="color:#e6f1ed">مہمان / ممبر</span>
+    <input id="loginEmail" type="email" placeholder="ای میل" dir="ltr">
+    <input id="loginPass" type="password" placeholder="پاس ورڈ" dir="ltr">
+    <button class="bt sm" id="btnLogin" type="button" style="background:#115e59;border:1px solid rgba(255,255,255,.3)">لاگ ان</button>
+    <button class="bt sm g" id="btnLogout" type="button" style="display:none">لاگ آؤٹ</button>
+  </div>
+</header>
+<div id="msg"></div>
+<nav id="nav">
+  <button data-t="friends" class="on">دوست</button>
+  <button data-t="funding">فنڈنگ</button>
+  <button data-t="news">خبریں</button>
+  <button data-t="settings" class="adm">سیٹنگز</button>
+</nav>
+<main>
+
+<section id="t-friends" class="sec on">
+  <form id="ff" class="cd adm">
+    <b id="fft">نئے دوست کی معلومات</b>
+    <label id="lbl-fn">نام *</label><input id="fn" required>
+    <label id="lbl-fp">فون</label><input id="fp" dir="ltr">
+    <label id="lbl-fv">گاؤں / شہر</label><input id="fv">
+    <label id="lbl-fd">تفصیلات</label><textarea id="fd" rows="2"></textarea>
+    <label id="lbl-fo">نوٹس</label><input id="fo">
+    <label>تصویر (تقریباً 300px تک خودکار کمپریس ہوگی)</label><input id="fi" type="file" accept="image/*">
+    <img id="fpv" alt="پیش منظر" style="width:64px;height:64px;border-radius:12px;object-fit:cover;display:none;margin-top:6px">
+    <button class="bt" type="submit">محفوظ کریں</button>
+    <button class="bt g" type="button" id="fc" style="display:none">منسوخ</button>
+  </form>
+  <input id="fs" type="search" placeholder="تلاش: نام، گاؤں، فون، تفصیلات" style="margin-bottom:12px">
+  <div id="fl" class="grid"></div>
+</section>
+
+<section id="t-funding" class="sec">
+  <form id="gf" class="cd adm">
+    <b id="gft">نئی فنڈنگ انٹری</b>
+    <label>شخص کا نام *</label><input id="gn1" required>
+    <label>رقم *</label><input id="ga" type="number" min="0" step="0.01" required dir="ltr">
+    <label>تاریخ *</label><input id="gd" type="date" required>
+    <label>نوٹس</label><input id="go">
+    <button class="bt" type="submit">محفوظ کریں</button>
+    <button class="bt g" type="button" id="gc" style="display:none">منسوخ</button>
+  </form>
+  <div class="cd">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+      <div><label>نام سے تلاش</label><input id="gs1" type="search" placeholder="نام لکھیں"></div>
+      <div><label>مہینہ</label><input id="gm" type="month"></div>
+    </div>
+    <div id="gsub" class="sub"></div>
+    <div class="w">
+      <table>
+        <thead><tr><th>#</th><th>نام</th><th>تاریخ</th><th>نوٹس</th><th>رقم</th><th class="adm">کارروائی</th></tr></thead>
+        <tbody id="gb"></tbody>
+        <tfoot><tr><td colspan="4">کل رقم</td><td id="gt">0</td><td class="adm"></td></tr></tfoot>
+      </table>
+    </div>
+    <button class="bt" id="csv" type="button">CSV ڈاؤن لوڈ</button>
+  </div>
+</section>
+
+<section id="t-news" class="sec">
+  <div id="np" style="margin-bottom:10px"></div>
+  <form id="nf" class="cd adm">
+    <b>موجودہ صفحے پر خبر</b>
+    <label>سرخی *</label><input id="nt" required>
+    <label>تفصیل *</label><textarea id="nb" rows="3" required></textarea>
+    <button class="bt" type="submit">شائع کریں</button>
+  </form>
+  <div id="nl"></div>
+</section>
+
+<section id="t-settings" class="sec adm">
+  <form id="sf" class="cd">
+    <b>سیٹنگز (کوڈ بدلے بغیر)</b>
+    <label>گروپ کا نام</label><input id="s1">
+    <label>ذیلی عنوان</label><input id="s2">
+    <label>تھیم رنگ</label><input id="s3" type="color" style="height:42px">
+    <label>کرنسی لیبل</label><input id="s4">
+    <label>خبروں کے صفحات کے نام (3 صفحات)</label>
+    <input id="s5"><input id="s6" style="margin-top:4px"><input id="s7" style="margin-top:4px">
+    <label>کون سے ٹیبز نظر آئیں</label>
+    <div class="chk-row">
+      <label><input type="checkbox" id="tabFriends" checked> دوست</label>
+      <label><input type="checkbox" id="tabFunding" checked> فنڈنگ</label>
+      <label><input type="checkbox" id="tabNews" checked> خبریں</label>
+    </div>
+    <label>دوست کی پروفائل میں لازمی فیلڈز</label>
+    <div class="chk-row">
+      <label><input type="checkbox" id="reqPhone"> فون</label>
+      <label><input type="checkbox" id="reqVillage"> گاؤں / شہر</label>
+      <label><input type="checkbox" id="reqDetails"> تفصیلات</label>
+      <label><input type="checkbox" id="reqNotes"> نوٹس</label>
+    </div>
+    <button class="bt" type="submit">محفوظ کریں</button>
+  </form>
+  <div class="cd">
+    <b>بیک اپ اور ریسٹور (JSON)</b><br>
+    <button class="bt" id="bk" type="button">مکمل JSON بیک اپ</button>
+    <label style="margin-top:10px">JSON بیک اپ بحال کریں (صرف ایڈمن)</label>
+    <input id="rsFile" type="file" accept=".json,application/json">
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<!-- Firebase Compat SDKs (GitHub Pages / Static Hosting Compatible) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+// یہاں اپنی Firebase کنفیگریشن پیسٹ کریں
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const $ = s => document.querySelector(s);
+const h = (t, a, ...c) => {
+  const e = document.createElement(t);
+  for (const k in a || {}) {
+    if (k === "on") {
+      Object.entries(a.on).forEach(([v, f]) => e.addEventListener(v, f));
+    } else {
+      e.setAttribute(k, a[k]);
+    }
+  }
+  c.flat().forEach(x => x != null && e.append(x));
+  return e;
+};
+
+const D = {
+  groupName: "Buddies Group 2018",
+  subtitle: "پرانے دوست، نئی یادیں",
+  themeColor: "#0f766e",
+  currency: "روپے",
+  pages: ["اعلانات", "تقریبات", "دیگر"],
+  visibleTabs: { friends: true, funding: true, news: true },
+  requiredFields: { phone: false, village: false, details: false, notes: false }
+};
+
+const S = {
+  cfg: structuredClone(D),
+  friends: [],
+  funding: [],
+  news: [],
+  page: 0,
+  ef: null,
+  eg: null,
+  photo: null,
+  photoFile: null,
+  admin: false,
+  user: null
+};
+
+let db = null, auth = null, storage = null;
+
+function toast(m) {
+  const t = $("#toast");
+  t.textContent = m;
+  t.style.display = "block";
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.style.display = "none", 3500);
+}
+function ask(m) {
+  return window.confirm(m);
+}
+function isSafeUrl(u) {
+  if (!u) return false;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(u)) return true;
+  try {
+    const p = new URL(u, location.href);
+    return p.protocol === "https:" || p.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function applyTabVisibility() {
+  const vt = S.cfg.visibleTabs || D.visibleTabs;
+  ["friends", "funding", "news"].forEach(k => {
+    const btn = $(`#nav button[data-t="${k}"]`);
+    const show = vt[k] !== false;
+    if (btn) btn.classList.toggle("hide-tab", !show);
+  });
+  const active = $("#nav button.on");
+  if (!active || active.classList.contains("hide-tab")) {
+    const firstVisible = ["friends", "funding", "news"].find(k => vt[k] !== false);
+    if (firstVisible) tab(firstVisible);
+  }
+}
+
+function applyRequiredFields() {
+  const rf = S.cfg.requiredFields || D.requiredFields;
+  const map = [
+    ["#fp", "#lbl-fp", "فون", !!rf.phone],
+    ["#fv", "#lbl-fv", "گاؤں / شہر", !!rf.village],
+    ["#fd", "#lbl-fd", "تفصیلات", !!rf.details],
+    ["#fo", "#lbl-fo", "نوٹس", !!rf.notes]
+  ];
+  map.forEach(([inp, lbl, txt, req]) => {
+    $(inp).required = req;
+    $(lbl).textContent = req ? `${txt} *` : txt;
+  });
+}
+
+function tab(t) {
+  if (t === "settings" && !S.admin) return toast("یہ سیکشن صرف ایڈمن کے لیے ہے");
+  document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+$("#nav").addEventListener("click", e => {
+  const t = e.target.dataset && e.target.dataset.t;
+  if (t) tab(t);
+});
+
+function fmt(n) {
+  return (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + (S.cfg.currency || D.currency);
+}
+
+function theme() {
+  document.documentElement.style.setProperty("--b", S.cfg.themeColor || "#0f766e");
+  $("#gn").textContent = S.cfg.groupName || D.groupName;
+  $("#gs").textContent = S.cfg.subtitle || "";
+  document.title = S.cfg.groupName || D.groupName;
+  applyTabVisibility();
+  applyRequiredFields();
+}
+
+async function save(c, id, obj) {
+  if (!db) return toast("فائر بیس منسلک نہیں ہے");
+  if (!S.admin) return toast("صرف ایڈمن ڈیٹا محفوظ کر سکتا ہے");
+  try {
+    if (id) {
+      await db.collection(c).doc(id).set(obj, { merge: true });
+    } else {
+      await db.collection(c).add(obj);
+    }
+    toast("محفوظ ہو گیا");
+    return true;
+  } catch (e) {
+    toast("محفوظ کرنے میں خرابی پیش آئی");
+    return false;
+  }
+}
+
+async function del(c, id) {
+  if (!db) return toast("فائر بیس منسلک نہیں ہے");
+  if (!S.admin) return toast("صرف ایڈمن حذف کر سکتا ہے");
+  if (!ask("کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟")) return;
+  try {
+    await db.collection(c).doc(id).delete();
+    toast("حذف ہو گیا");
+  } catch (e) {
+    toast("حذف کرنے میں خرابی پیش آئی");
+  }
+}
+
+/* Friends */
+function rF() {
+  const q = $("#fs").value.trim().toLowerCase(), L = $("#fl");
+  L.replaceChildren();
+  const r = S.friends
+    .filter(f => !q || [f.name, f.village, f.phone, f.details, f.notes].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ur"));
+  if (!r.length) {
+    L.append(h("div", { class: "cd mu" }, "کوئی دوست نہیں ملا۔"));
+    return;
+  }
+  r.forEach(f => {
+    const im = isSafeUrl(f.photo)
+      ? h("img", { src: f.photo, alt: f.name || "تصویر" })
+      : h("div", { class: "av" }, (f.name || "؟").charAt(0));
+    L.append(
+      h("div", { class: "cd" },
+        h("div", { class: "fr" }, im,
+          h("div", {},
+            h("b", {}, f.name || "بغیر نام"),
+            f.village ? h("div", { class: "mu" }, f.village) : null,
+            f.phone ? h("div", { class: "mu", dir: "ltr" }, f.phone) : null
+          )
+        ),
+        f.details ? h("p", { style: "margin:8px 0 4px" }, f.details) : null,
+        f.notes ? h("div", { class: "mu" }, "نوٹس: " + f.notes) : null,
+        h("div", { class: "adm" },
+          h("button", { class: "bt g", type: "button", on: { click: () => eF(f) } }, "ترمیم"),
+          h("button", { class: "bt r", type: "button", on: { click: () => del("friends", f.id) } }, "حذف")
+        )
+      )
+    );
+  });
+}
+
+function eF(f) {
+  S.ef = f.id;
+  S.photo = isSafeUrl(f.photo) ? f.photo : null;
+  S.photoFile = null;
+  $("#fn").value = f.name || "";
+  $("#fp").value = f.phone || "";
+  $("#fv").value = f.village || "";
+  $("#fd").value = f.details || "";
+  $("#fo").value = f.notes || "";
+  $("#fft").textContent = "ترمیم: " + (f.name || "");
+  $("#fc").style.display = "";
+  pv();
+  scrollTo(0, 0);
+}
+
+function rFF() {
+  S.ef = null;
+  S.photo = null;
+  S.photoFile = null;
+  $("#ff").reset();
+  $("#fft").textContent = "نئے دوست کی معلومات";
+  $("#fc").style.display = "none";
+  pv();
+}
+
+function pv() {
+  const i = $("#fpv");
+  if (isSafeUrl(S.photo)) {
+    i.src = S.photo;
+    i.style.display = "block";
+  } else {
+    i.removeAttribute("src");
+    i.style.display = "none";
+  }
+}
+
+$("#fi").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const maxDim = 300;
+      const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * scale));
+      c.height = Math.max(1, Math.round(im.height * scale));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      S.photo = c.toDataURL("image/jpeg", 0.78);
+      c.toBlob(b => { S.photoFile = b; }, "image/jpeg", 0.78);
+      pv();
+    };
+    im.onerror = () => toast("تصویر پڑھی نہیں جا سکی");
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+
+async function uploadPhotoIfNeeded(name) {
+  if (storage && S.user && S.photoFile) {
+    try {
+      const ref = storage.ref(`friends/${Date.now()}_${name.replace(/[^\w.-]/g, "_")}.jpg`);
+      await ref.put(S.photoFile);
+      return await ref.getDownloadURL();
+    } catch {
+      return S.photo || "";
+    }
+  }
+  return S.photo || "";
+}
+
+$("#ff").addEventListener("submit", async e => {
+  e.preventDefault();
+  const o = {
+    name: $("#fn").value.trim(),
+    phone: $("#fp").value.trim(),
+    village: $("#fv").value.trim(),
+    details: $("#fd").value.trim(),
+    notes: $("#fo").value.trim(),
+    photo: "",
+    updatedAt: new Date().toISOString()
+  };
+  if (!o.name) return toast("نام درج کرنا ضروری ہے");
+  o.photo = await uploadPhotoIfNeeded(o.name);
+  if (await save("friends", S.ef, o)) rFF();
+});
+
+$("#fc").addEventListener("click", rFF);
+$("#fs").addEventListener("input", rF);
+
+/* Funding */
+function gFilt() {
+  const q = $("#gs1").value.trim().toLowerCase(), m = $("#gm").value;
+  return S.funding
+    .filter(x => (!q || (x.person || "").toLowerCase().includes(q)) && (!m || (x.date || "").startsWith(m)))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+function rG() {
+  const r = gFilt(), B = $("#gb"), P = new Map();
+  B.replaceChildren();
+  let t = 0;
+  r.forEach((x, i) => {
+    const amt = Number(x.amount) || 0;
+    t += amt;
+    const person = x.person || "نامعلوم";
+    P.set(person, (P.get(person) || 0) + amt);
+    B.append(
+      h("tr", {},
+        h("td", {}, String(i + 1)),
+        h("td", {}, person),
+        h("td", { dir: "ltr" }, x.date || ""),
+        h("td", {}, x.note || "—"),
+        h("td", {}, fmt(amt)),
+        h("td", { class: "adm" },
+          h("button", { class: "bt g sm", type: "button", on: { click: () => eG(x) } }, "ترمیم"),
+          h("button", { class: "bt r sm", type: "button", on: { click: () => del("funding", x.id) } }, "حذف")
+        )
+      )
+    );
+  });
+  if (!r.length) {
+    B.append(h("tr", {}, h("td", { colspan: "6", class: "mu" }, "کوئی فنڈنگ ریکارڈ نہیں ملا۔")));
+  }
+  $("#gt").textContent = fmt(t);
+  const U = $("#gsub");
+  U.replaceChildren();
+  [...P].sort((a, b) => b[1] - a[1]).forEach(([n, v]) => U.append(h("span", {}, `${n}: ${fmt(v)}`)));
+}
+
+function eG(x) {
+  S.eg = x.id;
+  $("#gn1").value = x.person || "";
+  $("#ga").value = x.amount || 0;
+  $("#gd").value = x.date || "";
+  $("#go").value = x.note || "";
+  $("#gft").textContent = "انٹری میں ترمیم";
+  $("#gc").style.display = "";
+  scrollTo(0, 0);
+}
+
+function rGF() {
+  S.eg = null;
+  $("#gf").reset();
+  $("#gd").value = new Date().toISOString().slice(0, 10);
+  $("#gft").textContent = "نئی فنڈنگ انٹری";
+  $("#gc").style.display = "none";
+}
+
+$("#gf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = Number($("#ga").value);
+  if (!(a >= 0)) return toast("درست رقم درج کریں");
+  if (await save("funding", S.eg, {
+    person: $("#gn1").value.trim(),
+    amount: a,
+    date: $("#gd").value,
+    note: $("#go").value.trim(),
+    updatedAt: new Date().toISOString()
+  })) rGF();
+});
+
+$("#gc").addEventListener("click", rGF);
+["#gs1", "#gm"].forEach(s => $(s).addEventListener("input", rG));
+
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("#csv").addEventListener("click", () => {
+  const r = gFilt();
+  if (!r.length) return toast("ڈاؤن لوڈ کے لیے کوئی ریکارڈ نہیں");
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [
+    ["نام", "تاریخ", "نوٹس", "رقم"].map(q).join(","),
+    ...r.map(x => [x.person, x.date, x.note, x.amount].map(q).join(",")),
+    ["کل", "", "", r.reduce((s, x) => s + (Number(x.amount) || 0), 0)].map(q).join(",")
+  ];
+  triggerDownload("buddies-funding.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8;");
+  toast("CSV فائل ڈاؤن لوڈ ہو گئی");
+});
+
+/* News */
+function rN() {
+  const P = $("#np");
+  P.replaceChildren();
+  (S.cfg.pages || D.pages).forEach((n, i) => {
+    P.append(h("button", {
+      class: "bt" + (i === S.page ? "" : " g"),
+      type: "button",
+      on: { click: () => { S.page = i; rN(); } }
+    }, n));
+  });
+  const L = $("#nl");
+  L.replaceChildren();
+  const r = S.news.filter(x => Number(x.page || 0) === S.page).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  if (!r.length) {
+    L.append(h("div", { class: "cd mu" }, "اس صفحے پر ابھی کوئی خبر نہیں ہے۔"));
+    return;
+  }
+  r.forEach(x => {
+    L.append(
+      h("div", { class: "cd" },
+        h("b", {}, x.title || ""),
+        h("p", { style: "white-space:pre-line;margin:6px 0" }, x.body || ""),
+        h("div", { class: "mu" }, x.createdAt ? new Date(x.createdAt).toLocaleDateString("ur-PK") : ""),
+        h("div", { class: "adm" }, h("button", { class: "bt r", type: "button", on: { click: () => del("news", x.id) } }, "حذف"))
+      )
+    );
+  });
+}
+
+$("#nf").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (await save("news", null, {
+    page: S.page,
+    title: $("#nt").value.trim(),
+    body: $("#nb").value.trim(),
+    createdAt: new Date().toISOString()
+  })) e.target.reset();
+});
+
+/* Settings */
+function fS() {
+  const c = S.cfg;
+  $("#s1").value = c.groupName || D.groupName;
+  $("#s2").value = c.subtitle || "";
+  $("#s3").value = c.themeColor || D.themeColor;
+  $("#s4").value = c.currency || D.currency;
+  [5, 6, 7].forEach(i => $("#s" + i).value = (c.pages && c.pages[i - 5]) || D.pages[i - 5]);
+  $("#tabFriends").checked = c.visibleTabs?.friends !== false;
+  $("#tabFunding").checked = c.visibleTabs?.funding !== false;
+  $("#tabNews").checked = c.visibleTabs?.news !== false;
+  $("#reqPhone").checked = !!c.requiredFields?.phone;
+  $("#reqVillage").checked = !!c.requiredFields?.village;
+  $("#reqDetails").checked = !!c.requiredFields?.details;
+  $("#reqNotes").checked = !!c.requiredFields?.notes;
+}
+
+$("#sf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const payload = {
+    groupName: $("#s1").value.trim() || D.groupName,
+    subtitle: $("#s2").value.trim(),
+    themeColor: $("#s3").value || D.themeColor,
+    currency: $("#s4").value.trim() || D.currency,
+    pages: [5, 6, 7].map(i => $("#s" + i).value.trim() || D.pages[i - 5]),
+    visibleTabs: {
+      friends: $("#tabFriends").checked,
+      funding: $("#tabFunding").checked,
+      news: $("#tabNews").checked
+    },
+    requiredFields: {
+      phone: $("#reqPhone").checked,
+      village: $("#reqVillage").checked,
+      details: $("#reqDetails").checked,
+      notes: $("#reqNotes").checked
+    }
+  };
+  S.cfg = { ...D, ...payload };
+  theme();
+  rN();
+  rG();
+  if (db) {
+    await save("config", "settings", payload);
+  } else {
+    toast("سیٹنگز لاگو ہو گئیں (Firebase منسلک کریں تاکہ کلاؤڈ میں محفوظ ہوں)");
+  }
+});
+
+$("#bk").addEventListener("click", () => {
+  const payload = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    settings: S.cfg,
+    friends: S.friends,
+    funding: S.funding,
+    news: S.news
+  }, null, 2);
+  triggerDownload(`buddies-backup-${new Date().toISOString().slice(0, 10)}.json`, payload, "application/json");
+  toast("JSON بیک اپ ڈاؤن لوڈ ہو گیا");
+});
+
+$("#rsFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!S.admin) {
+    e.target.value = "";
+    return toast("بیک اپ بحال کرنے کے لیے ایڈمن ہونا ضروری ہے");
+  }
+  if (!ask("کیا آپ بیک اپ فائل سے ڈیٹا بحال کرنا چاہتے ہیں؟")) {
+    e.target.value = "";
+    return;
+  }
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.settings) {
+      await save("config", "settings", { ...D, ...data.settings });
+    }
+    for (const f of (data.friends || [])) {
+      const { id, ...rest } = f;
+      await save("friends", null, rest);
+    }
+    for (const g of (data.funding || [])) {
+      const { id, ...rest } = g;
+      await save("funding", null, { ...rest, amount: Number(rest.amount) || 0 });
+    }
+    for (const n of (data.news || [])) {
+      const { id, ...rest } = n;
+      await save("news", null, rest);
+    }
+    toast("بیک اپ کامیابی سے بحال ہو گیا");
+  } catch {
+    toast("JSON فائل پڑھنے میں خرابی پیش آئی");
+  }
+  e.target.value = "";
+});
+
+/* Auth & Firebase Initialization */
+function setAdminState(isAdm, user) {
+  S.admin = !!isAdm;
+  S.user = user || null;
+  document.body.classList.toggle("adm", S.admin);
+  if (user) {
+    $("#userBadge").textContent = S.admin ? `ایڈمن: ${user.email}` : `ممبر: ${user.email}`;
+    $("#btnLogout").style.display = "";
+  } else {
+    $("#userBadge").textContent = "مہمان / ممبر";
+    $("#btnLogout").style.display = "none";
+  }
+  if (!S.admin && $("#t-settings").classList.contains("on")) {
+    tab("friends");
+  }
+  rF();
+  rG();
+  rN();
+}
+
+$("#btnLogin").addEventListener("click", async () => {
+  if (!auth) return toast("پہلے کوڈ میں Firebase کنفیگریشن درج کریں");
+  const email = $("#loginEmail").value.trim();
+  const pass = $("#loginPass").value;
+  if (!email || !pass) return toast("ای میل اور پاس ورڈ درج کریں");
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    $("#loginPass").value = "";
+    toast("لاگ ان کامیاب ہو گیا");
+  } catch {
+    toast("لاگ ان ناکام: ای میل یا پاس ورڈ درست نہیں");
+  }
+});
+
+$("#btnLogout").addEventListener("click", async () => {
+  if (!auth) return;
+  await auth.signOut();
+  toast("لاگ آؤٹ ہو گئے");
+});
+
+function all() {
+  theme();
+  fS();
+  rF();
+  rG();
+  rN();
+}
+
+(async () => {
+  $("#gd").value = new Date().toISOString().slice(0, 10);
+  all();
+  const m = $("#msg");
+  const hasConfig = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
+  if (!hasConfig || typeof firebase === "undefined") {
+    m.style.display = "block";
+    m.textContent = "آن لائن ڈیٹا بیس کے لیے کوڈ میں FIREBASE_CONFIG کی تفصیلات درج کریں اور Firestore Rules سیٹ کریں۔";
+    return;
+  }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    auth = firebase.auth();
+    db = firebase.firestore();
+    storage = firebase.storage();
+  } catch {
+    m.style.display = "block";
+    m.textContent = "Firebase شروع کرنے میں خرابی پیش آئی۔";
+    return;
+  }
+
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      setAdminState(false, null);
+      return;
+    }
+    try {
+      const adminDoc = await db.collection("admins").doc(user.uid).get();
+      setAdminState(adminDoc.exists && adminDoc.data()?.active === true, user);
+    } catch {
+      setAdminState(false, user);
+    }
+  });
+
+  const tm = setTimeout(() => {
+    m.style.display = "block";
+    m.textContent = "ڈیٹا لوڈ ہونے میں دیر ہو رہی ہے، انٹرنیٹ یا Firestore قواعد چیک کریں۔";
+  }, 10000);
+  const ok = () => {
+    clearTimeout(tm);
+    m.style.display = "none";
+  };
+
+  db.doc("config/settings").onSnapshot(s => {
+    ok();
+    if (s.exists) {
+      const d = s.data();
+      S.cfg = {
+        ...D,
+        ...d,
+        pages: Array.isArray(d.pages) && d.pages.length === 3 ? d.pages : D.pages,
+        visibleTabs: { ...D.visibleTabs, ...(d.visibleTabs || {}) },
+        requiredFields: { ...D.requiredFields, ...(d.requiredFields || {}) }
+      };
+    }
+    all();
+  }, () => toast("سیٹنگز لوڈ کرنے میں خرابی"));
+
+  [["friends", rF], ["funding", rG], ["news", rN]].forEach(([c, fn]) => {
+    db.collection(c).onSnapshot(q => {
+      ok();
+      S[c] = q.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (c === "funding") {
+        S[c].forEach(x => x.amount = Number(x.amount) || 0);
+      }
+      fn();
+      if (c === "funding") rG();
+    }, () => toast("ڈیٹا لوڈ کرنے میں خرابی"));
+  });
+})();
+</script>
+</body>
+</html>
